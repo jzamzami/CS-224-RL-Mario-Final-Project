@@ -1,5 +1,20 @@
 # Training Instructions for Super Mario Bros
 
+# Set up the Environment 
+
+## Requirements
+
+Python 3.13 with the course packages:
+
+```sh
+uv venv --python 3.13
+source .venv/bin/activate            # Windows PowerShell: .\.venv\Scripts\Activate.ps1
+uv pip install --find-links wheels "nes-py==9.0.1+cs224f26.4" "gym-super-mario-bros==9.1.0" "gymnasium==1.4.0" "numpy==2.3.5" pillow
+uv pip install "torch==2.14.1" --index-url https://download.pytorch.org/whl/cu126
+```
+
+`wheels/` is the folder of nes-py wheels shipped with the course project (version 1.1).
+
 # A. PPO agent
 
 Plain PPO (Schulman et al., 2017) used as the baseline for our DCPG study (Moon et al., NeurIPS 2022).
@@ -21,22 +36,18 @@ baseline of the DCPG paper where they fit Mario.
 The policy samples each action from its action distribution (it is not greedy). `verify.py` seeds torch, so a
 given checkpoint always plays the same game.
 
-## Requirements
 
-Python 3.13 with the course packages:
-
-```sh
-uv venv --python 3.13
-source .venv/bin/activate            # Windows PowerShell: .\.venv\Scripts\Activate.ps1
-uv pip install --find-links wheels "nes-py==9.0.1+cs224f26.4" "gym-super-mario-bros==9.1.0" "gymnasium==1.4.0" "numpy==2.3.5" pillow
-uv pip install "torch==2.14.1" --index-url https://download.pytorch.org/whl/cu126
-```
-
-`wheels/` is the folder of nes-py wheels shipped with the course project (version 1.1).
 
 ## Evaluate the trained models
 
-Run from this folder. One command per training seed:
+Navigate to PPO folder. 
+
+
+```bash
+cd /path/to/CS-224-RL-Mario-Final-Project/mario/algorithms/ppo
+```
+
+Run command per training seed:
 
 ```sh
 python verify.py checkpoints/ppo_seed2.pt
@@ -104,22 +115,17 @@ Only the policy network is needed to play.
 The policy samples each action from its action distribution (it is not greedy). `verify.py` seeds torch, so a
 given checkpoint always plays the same game.
 
-## Requirements
 
-Python 3.13 with the course packages:
-
-```sh
-uv venv --python 3.13
-source .venv/bin/activate            # Windows PowerShell: .\.venv\Scripts\Activate.ps1
-uv pip install --find-links wheels "nes-py==9.0.1+cs224f26.4" "gym-super-mario-bros==9.1.0" "gymnasium==1.4.0" "numpy==2.3.5" pillow
-uv pip install "torch==2.14.1" --index-url https://download.pytorch.org/whl/cu126
-```
-
-`wheels/` is the folder of nes-py wheels shipped with the course project (version 1.1).
 
 ## Evaluate the trained models
 
-Run from this folder. One command per training seed:
+
+Navigate to PPG folder. 
+
+```bash
+cd /path/to/CS-224-RL-Mario-Final-Project/mario/algorithms/ppg
+```
+Run one command per training seed:
 
 ```sh
 python verify.py checkpoints/ppg_seed2.pt
