@@ -1,3 +1,52 @@
+"""PPG (Phasic Policy Gradient) for the Mario final project: the PPG baseline of the DCPG paper.
+
+This is the script that produced the submitted checkpoints. The FINAL-RUN settings are the defaults, so
+`python ppg.py --seed N` reproduces the final runs (seeds 2, 3, 4) with no other flags: Adam lr 5e-4, gamma 0.999, 8 envs, N_pi 32, 3 policy epochs, 5M env steps,
+every episode starts at 1-1 (--schedule start), evals every 100k steps, DDQN CNN from pretrained.pt,
+out-dir runs/ppg_s<seed>.
+
+Cobbe et al., "Phasic Policy Gradient", ICML 2021, as used as a baseline in Moon, Lee & Song, "Rethinking Value
+Function Learning for Generalization in Reinforcement Learning" (NeurIPS 2022), and as implemented in the paper's
+official code (github.com/snu-mllab/DCPG: configs/ppg.yaml, dcpg/algos/ppg.py, PPGModel with shared=False).
+
+Two SEPARATE networks (no shared encoder):
+    policy network  pi_theta: CNN -> trunk -> policy head pi(a|s)  + auxiliary value head V_aux(s)
+    value network   V_phi:    CNN -> trunk -> value head V(s)
+Training alternates two phases:
+
+  Policy phase (after every rollout, N_pi = 32 times):
+      L = -min(ratio * A, clip(ratio, 1 - eps, 1 + eps) * A) - ent_coef * entropy + vf_coef * 1/2 (V - R_hat)^2
+      PPO's clipped objective trains the policy network, the value loss trains the separate value network.
+      (obs, R_hat) of the rollout go into buffer B.
+  Auxiliary phase (after N_pi rollouts, on all of B, E_aux = 6 epochs):
+      L = 1/2 (V_aux - R_hat)^2  +  1/2 (V - R_hat)^2  +  beta_clone * KL(pi_old || pi)
+      The aux value head distils value knowledge into the policy network's features, the KL term keeps the policy
+      unchanged while it does, and the value network gets extra training on all of B.
+
+How this relates to the other files:
+    ppo.py  = shared network, value fitted every rollout (3 epochs).
+    ppg.py  = separate networks, auxiliary value head on the policy network, auxiliary phase every 32 rollouts.
+    dcpg.py = shared network, value HELD BACK during the policy phase and fitted only in the auxiliary phase
+              (DCPG's point: PPG's benefit comes from the delayed value training, without a second network).
+
+TRAINING SCHEDULE (--schedule, see SCHEDULES below), 5M environment steps in each:
+    start      (default): every episode starts at 1-1, for all 5M steps.
+    random     (same as the project copy of ppo.py): every episode starts on a random stage from all 32.
+    curriculum: the first 2M steps start every episode at 1-1, the next 3M on a random stage from all 32.
+In all of them, the game plays on into the following stages until game over.
+
+Run:
+    python ppg.py --seed 2            # train with the final-run settings, checkpoints in runs/ppg_s2/
+    python ppg.py --schedule random --out-dir runs/ppg_random           # random stages from step 0
+    python ppg.py --schedule curriculum --out-dir runs/ppg_curriculum   # 2M on 1-1, then 3M random
+    python ppg.py --selftest          # quick shape / math / tiny-training checks
+    python verify.py runs/ppg_s2/final.pt
+
+SUBMISSION: verify.py calls agent.load_policy(path), which calls load_policy(path) in this file
+(interface: .actions, .reset(), .act(obs)). Only the policy network is needed to play.
+
+ASSUMPTIONS (choices not fixed by the paper, or changed for Mario) are marked with "ASSUMPTION" below.
+"""
 import argparse
 import csv
 import multiprocessing as mp
@@ -52,6 +101,12 @@ ONE_STAGE = False        # False: after clearing a stage the game goes on into t
 ALL_STAGES = [f'{w}-{s}' for w in range(1, 9) for s in range(1, 5)]
 EXCLUDE_STAGES = []
 TRAIN_STAGES = [s for s in ALL_STAGES if s not in EXCLUDE_STAGES]
+# Stage schedule: (environment steps, start stages). Every episode starts on a random stage from the list of the
+# current block and, with ONE_STAGE = False, plays on into the following stages until game over.
+# A list with more stages than envs is split over the envs: env i draws from stages[i::num_envs], so with 8 envs each
+# env holds 4 of the 32 stages (one emulator per stage) and all 32 are drawn equally often overall.
+# The switch happens at the first rollout boundary at or after 2M steps; an episode already running finishes first,
+# the new stages apply from each env's next reset.
 SCHEDULES = {
     'start': [(5_000_000, ['1-1'])],
     'random': [(5_000_000, TRAIN_STAGES)],                          # same as ppo.py
@@ -62,7 +117,7 @@ TOTAL_STEPS = sum(n for n, _ in STAGE_SCHEDULE)  # 5M environment steps over all
 SEED = 2
 EVAL_EVERY = 100_000     # in-training eval every 100k env steps (final runs)
 SNAPSHOT_EVERY = 250_000
-OUT_DIR = Path('submission_ppg_final')
+OUT_DIR = None           # default: runs/ppg_s<seed>
 
 
 # ---------------------------------------------------------------------------
@@ -447,7 +502,7 @@ class PPGAgent:
         stats = []
         for _ in range(cfg.aux_epochs):
             perm = np.random.permutation(total)
-            for start in range(0, total, mb):       
+            for start in range(0, total, mb):
                 i = perm[start:start + mb]
                 k, t, n = i // (T * N), (i // N) % T, i % N
                 logits, aux_v, v = self.net(self._t(B.obs[k, t, n]), self._t(B.prev[k, t, n]))
@@ -643,12 +698,56 @@ def train(cfg: PPGConfig, total_steps: int = TOTAL_STEPS, init=INIT, schedule=ST
     return agent, actions
 
 
+# ---------------------------------------------------------------------------
+# Self-test: python ppg.py --selftest
+# ---------------------------------------------------------------------------
+
+def selftest():
+    seed_everything(0)
+    A = len(ACTIONS)
+    net = PPGNet(A)
+    x = torch.randint(0, 256, (5, *OBS_SHAPE), dtype=torch.uint8)
+    logits, aux_v, v = net(x, torch.arange(5) % A)
+    assert logits.shape == (5, A) and aux_v.shape == (5,) and v.shape == (5,)
+    assert not set(map(id, net.actor.parameters())) & set(map(id, net.critic.parameters())), 'networks share weights'
+    print('PPGNet shapes + separate networks passed.')
+
+    adv, ret = compute_gae(np.ones((3, 1), np.float32), np.zeros((4, 1), np.float32),
+                           np.array([[0], [0], [1]], np.float32), 1.0, 1.0)
+    assert np.allclose(ret[:, 0], [3, 2, 1]), ret
+    print('GAE toy test passed.')
+
+    sched = [(100, ['1-1']), (200, ALL_STAGES)]
+    assert stages_at(0, sched) == ['1-1'] and stages_at(99, sched) == ['1-1']
+    assert stages_at(100, sched) == ALL_STAGES and stages_at(10 ** 9, sched) == ALL_STAGES
+    split = split_stages(ALL_STAGES, 8)
+    assert sorted(sum(split, [])) == sorted(ALL_STAGES) and all(len(s) == 4 for s in split)
+    assert split_stages(['1-1'], 8) == [['1-1']] * 8
+    print('Stage schedule test passed.')
+
+    # Tiny run: 2 envs x 16 steps, aux phase every 2 rollouts, schedule switches after 64 steps.
+    cfg = PPGConfig(num_envs=2, num_steps=16, minibatches=2, n_pi=2, aux_epochs=1, device='cpu')
+    agent, actions = train(cfg, total_steps=4 * 16 * 2, init=None, schedule=[(64, ['1-1']), (64, ['1-2', '1-3'])],
+                           out_dir=Path('selftest_out'), snapshot_every=10 ** 9, subprocess=True, evaluate=False)
+    path = Path('selftest_out') / 'ppg.pt'
+    save_policy(agent, path, actions)
+    policy = load_policy(path)
+    policy.reset()
+    a = policy.act(np.zeros(OBS_SHAPE, np.uint8))
+    assert type(a) is int and 0 <= a < len(policy.actions)
+    print('PPG tiny training run (2 aux phases, schedule switch) + save/load passed.')
+    for log, cols in (('train_log.csv', TRAIN_LOG_COLS), ('eval_log.csv', EVAL_LOG_COLS)):
+        lines = (Path('selftest_out') / log).read_text().splitlines()
+        assert lines[0].split(',') == cols, lines[:1]
+        print(f'{log}: header ok, {len(lines) - 1} rows')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--total-steps', type=int, default=TOTAL_STEPS)
     parser.add_argument('--num-envs', type=int, default=PPGConfig.num_envs)
     parser.add_argument('--seed', type=int, default=SEED)
-    parser.add_argument('--out-dir', type=Path, default=OUT_DIR)
+    parser.add_argument('--out-dir', type=Path, default=OUT_DIR, help='default: runs/ppg_s<seed>')
     parser.add_argument('--schedule', choices=sorted(SCHEDULES), default='start',
                         help='start: every episode from 1-1 (default, final runs); random: random stages from step 0; '
                              'curriculum: 2M on 1-1, then 3M random')
@@ -660,12 +759,15 @@ if __name__ == '__main__':
     parser.add_argument('--n-pi', type=int, default=PPGConfig.n_pi,
                         help='N_pi, rollouts (policy phases) per auxiliary phase')
     parser.add_argument('--eval-every', type=int, default=EVAL_EVERY, help='env steps between in-training evals')
+    parser.add_argument('--selftest', action='store_true')
     args = parser.parse_args()
     if args.selftest:
         selftest()
     else:
         from mario_env import DEVICE
         SEED = args.seed
+        if args.out_dir is None:
+            args.out_dir = Path(f'runs/ppg_s{SEED}')
         seed_everything(SEED)
         config = PPGConfig(num_envs=args.num_envs, policy_epochs=args.policy_epochs, lr=args.lr, gamma=args.gamma,
                            n_pi=args.n_pi, device=DEVICE)
