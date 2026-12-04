@@ -447,7 +447,6 @@ Each result folder includes the training log and the 12 checkpoints used for the
 - `dcpg.py` contains the Mario actor–critic, rollout collector, DCPG optimizers, and stage evaluation CLI.
 - `agent.py` loads DCPG and DDQN checkpoints through the course policy interface. `verify.py`, `mario_env.py`, `ddqn.py`, and `train.py` include the original course evaluation and DDQN support. See [course instructions](COURSE_README.md).
 - DCPG follows Moon, Lee, and Song, *Rethinking Value Function Learning for Generalization in Reinforcement Learning* (NeurIPS 2022). The [authors' implementation](https://github.com/snu-mllab/DCPG) is represented by `dcpg_original.py` with its [MIT license](LICENSE-DCPG).
-```
 
 # E. DCPG Forward-Inverse (DCPG+FI)
 
