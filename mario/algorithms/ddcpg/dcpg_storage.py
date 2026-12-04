@@ -64,6 +64,17 @@ class AuxBuffer:
         local = np.zeros((T + 1, N, K), np.int64)
         start = np.full(N, -10 ** 9, np.int64)
         j = np.arange(K)[None, :]
+        # KNOWN ISSUE (kept on purpose, so our reported results can be reproduced exactly):
+        # a new frame stack is assumed to start after every `done`. That is correct when the game restarts
+        # (random-stage runs, and game over in play-on runs), but in PLAY-ON runs a lost life is also a `done`
+        # while the game continues and the real frame stack keeps the frames from before the death. So for the
+        # 3 steps after each lost life, up to 3 of the 4 stacked frames used in the AUX PHASE are copies of the
+        # first frame after respawning instead of the real earlier frames (about 1-2% of aux-phase samples).
+        # Not affected: PPO (no aux buffer), the policy updates (they use the real observations), the test games,
+        # and random-stage runs. Both DDCPG variants are affected equally.
+        # Fix: start a new stack only where the older frames of obs[t] are not obs[t-1] shifted by one, e.g.
+        #   cont = (ro.obs[1:, :, :K-1] == ro.obs[:-1, :, 1:]).reshape(T, N, -1).all(-1)
+        #   ... start[~cont[t - 1]] = t
         for t in range(T + 1):
             if t > 0:
                 start[ro.dones[t - 1] > 0] = t

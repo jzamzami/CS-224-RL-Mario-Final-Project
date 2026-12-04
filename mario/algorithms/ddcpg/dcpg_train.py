@@ -44,7 +44,7 @@ def get_args(argv=None):
     p.add_argument('--seed', type=int, default=0)
     p.add_argument('--init', default=None, help='continue from a dcpg checkpoint')
     # PPO
-    p.add_argument('--gamma', type=float, default=0.99)
+    p.add_argument('--gamma', type=float, default=0.999)   # paper's value; the set-up selection used --gamma 0.99
     p.add_argument('--gae-lambda', type=float, default=0.95)
     p.add_argument('--lr', type=float, default=5e-4)
     p.add_argument('--clip', type=float, default=0.2)
