@@ -1,0 +1,5 @@
+nes-py==9.0.1+cs224f26.4
+gym-super-mario-bros==9.1.0
+gymnasium==1.4.0
+numpy==2.3.5
+pillow==13.0.0

@@ -1,0 +1,4 @@
+*.py text eol=lf
+*.slurm text eol=lf
+*.pt -text
+*.whl -text

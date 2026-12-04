@@ -1,0 +1,86 @@
+Source directory /ibex/user/ACCOUNT/CS224/Mario/src/20261203-114152-e58a6291
+name, driver_version
+NVIDIA A100-SXM4-80GB, 570.86.15
+PyTorch 2.14.1+cu126, CUDA 12.6
+Allocated NVIDIA A100-SXM4-80GB, capability (8, 0)
+CUDA tensor check 1.0
+Training command /ibex/user/ACCOUNT/CS224/Mario/.venv/bin/python -u dcpg.py train --seed 2 --out /ibex/user/ACCOUNT/CS224/Mario/runs/job-57058695 --steps 5000000 --seed 3 --stages 1-1 --full-game --normalize-reward --pretrained-ddqn /ibex/user/ACCOUNT/CS224/Mario/src/20261203-114152-e58a6291/pretrained.pt --device cuda
+Initialized DCPG features from /ibex/user/ACCOUNT/CS224/Mario/src/20261203-114152-e58a6291/pretrained.pt with 7 actions
+[step    65536] reward=6.680 value_loss=0.305 aux=True
+[step   131072] reward=7.211 value_loss=0.157 aux=True
+[step   196608] reward=7.676 value_loss=0.033 aux=True
+[step   262144] reward=8.614 value_loss=0.019 aux=True
+[step   327680] reward=9.375 value_loss=0.023 aux=True
+[step   393216] reward=8.343 value_loss=0.021 aux=True
+[step   458752] reward=8.722 value_loss=0.019 aux=True
+[step   524288] reward=9.455 value_loss=0.018 aux=True
+[step   589824] reward=10.296 value_loss=0.011 aux=True
+[step   655360] reward=9.194 value_loss=0.009 aux=True
+[step   720896] reward=8.170 value_loss=0.010 aux=True
+[step   786432] reward=8.796 value_loss=0.009 aux=True
+[step   851968] reward=8.909 value_loss=0.008 aux=True
+[step   917504] reward=9.235 value_loss=0.011 aux=True
+[step   983040] reward=7.573 value_loss=0.012 aux=True
+[step  1048576] reward=8.542 value_loss=0.012 aux=True
+[step  1114112] reward=8.027 value_loss=0.009 aux=True
+[step  1179648] reward=8.037 value_loss=0.007 aux=True
+[step  1245184] reward=8.082 value_loss=0.008 aux=True
+[step  1310720] reward=7.967 value_loss=0.006 aux=True
+[step  1376256] reward=9.153 value_loss=0.010 aux=True
+[step  1441792] reward=9.223 value_loss=0.014 aux=True
+[step  1507328] reward=8.619 value_loss=0.014 aux=True
+[step  1572864] reward=9.619 value_loss=0.017 aux=True
+[step  1638400] reward=9.645 value_loss=0.005 aux=True
+[step  1703936] reward=9.037 value_loss=0.005 aux=True
+[step  1769472] reward=8.752 value_loss=0.007 aux=True
+[step  1835008] reward=8.891 value_loss=0.008 aux=True
+[step  1900544] reward=9.786 value_loss=0.010 aux=True
+[step  1966080] reward=9.850 value_loss=0.011 aux=True
+[step  2031616] reward=10.703 value_loss=0.012 aux=True
+[step  2097152] reward=9.197 value_loss=0.012 aux=True
+[step  2162688] reward=9.327 value_loss=0.015 aux=True
+[step  2228224] reward=8.965 value_loss=0.023 aux=True
+[step  2293760] reward=10.654 value_loss=0.019 aux=True
+[step  2359296] reward=9.184 value_loss=0.018 aux=True
+[step  2424832] reward=10.204 value_loss=0.014 aux=True
+[step  2490368] reward=10.280 value_loss=0.014 aux=True
+[step  2555904] reward=8.938 value_loss=0.008 aux=True
+[step  2621440] reward=8.401 value_loss=0.007 aux=True
+[step  2686976] reward=8.469 value_loss=0.007 aux=True
+[step  2752512] reward=7.208 value_loss=0.009 aux=True
+[step  2818048] reward=8.981 value_loss=0.011 aux=True
+[step  2883584] reward=9.845 value_loss=0.010 aux=True
+[step  2949120] reward=8.826 value_loss=0.015 aux=True
+[step  3014656] reward=8.556 value_loss=0.016 aux=True
+[step  3080192] reward=8.385 value_loss=0.012 aux=True
+[step  3145728] reward=10.228 value_loss=0.012 aux=True
+[step  3211264] reward=10.361 value_loss=0.013 aux=True
+[step  3276800] reward=9.143 value_loss=0.011 aux=True
+[step  3342336] reward=8.471 value_loss=0.008 aux=True
+[step  3407872] reward=8.867 value_loss=0.007 aux=True
+[step  3473408] reward=9.182 value_loss=0.006 aux=True
+[step  3538944] reward=7.708 value_loss=0.006 aux=True
+[step  3604480] reward=8.758 value_loss=0.007 aux=True
+[step  3670016] reward=8.632 value_loss=0.011 aux=True
+[step  3735552] reward=8.760 value_loss=0.009 aux=True
+[step  3801088] reward=8.661 value_loss=0.015 aux=True
+[step  3866624] reward=7.920 value_loss=0.029 aux=True
+[step  3932160] reward=9.411 value_loss=0.020 aux=True
+[step  3997696] reward=8.516 value_loss=0.021 aux=True
+[step  4063232] reward=7.655 value_loss=0.012 aux=True
+[step  4128768] reward=7.962 value_loss=0.010 aux=True
+[step  4194304] reward=9.407 value_loss=0.011 aux=True
+[step  4259840] reward=8.845 value_loss=0.009 aux=True
+[step  4325376] reward=9.957 value_loss=0.008 aux=True
+[step  4390912] reward=9.284 value_loss=0.007 aux=True
+[step  4456448] reward=9.385 value_loss=0.009 aux=True
+[step  4521984] reward=9.687 value_loss=0.008 aux=True
+[step  4587520] reward=9.921 value_loss=0.008 aux=True
+[step  4653056] reward=8.926 value_loss=0.008 aux=True
+[step  4718592] reward=9.843 value_loss=0.008 aux=True
+[step  4784128] reward=8.829 value_loss=0.004 aux=True
+[step  4849664] reward=8.833 value_loss=0.005 aux=True
+[step  4915200] reward=8.938 value_loss=0.007 aux=True
+[step  4980736] reward=9.428 value_loss=0.008 aux=True
+[step  5000000] reward=9.133 value_loss=0.008 aux=False
+Saved /ibex/user/ACCOUNT/CS224/Mario/runs/job-57058695/final.pt

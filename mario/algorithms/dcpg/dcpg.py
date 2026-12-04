@@ -388,7 +388,7 @@ class DCPG:
                 # Compute value dist
                 value_dist = 0.5 * (values - old_values).pow(2).mean()
 
-                # Update parameters
+                # Update parameters  
                 self.policy_optimizer.zero_grad()
                 loss = (
                     action_loss
