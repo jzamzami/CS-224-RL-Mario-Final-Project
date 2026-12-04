@@ -9,8 +9,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from agent import ACTIONS, GreedyPolicy, load_agent, save_policy
-from ddqn import AgentConfig, DDQNAgent
+from mario.agent import ACTIONS, GreedyPolicy, load_agent, save_policy
+from mario.ddqn import AgentConfig, DDQNAgent
 from mario.mario_env import DEVICE, current_life, make_env, play_game, seed_everything
 
 CONFIG = AgentConfig(

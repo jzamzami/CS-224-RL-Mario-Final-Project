@@ -3,8 +3,8 @@ import time
 import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 
-from mario_env import make_env, current_life
-from agent import ACTIONS
+from mario.mario_env import make_env, current_life
+from mario.agent import ACTIONS
 
 NUM_ENVS = 8
 STEPS_PER_ENV = 250

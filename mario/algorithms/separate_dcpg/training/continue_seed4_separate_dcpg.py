@@ -11,11 +11,10 @@ import torch
 
 import optimized_train_separate_dcpg as base
 
-from algorithms.models import PPOModel, SeparateValueNetwork
-from mario.algorithms.algorithm_implementations.separate_dcpg import SeparateDCPG
-from algorithms.separate_storages import SeparateRolloutStorage
-from agent import SeparateDCPGPolicy, save_separate_policy
-
+from mario.algorithms.models import PPOModel, SeparateValueNetwork
+from mario.algorithms.separate_dcpg.separate_dcpg import SeparateDCPG
+from mario.algorithms.separate_dcpg.separate_storages import SeparateRolloutStorage
+from mario.agent import ACTIONS as DEFAULT_ACTIONS, SeparateDCPGPolicy, save_separate_policy
 from mario.mario_env import (
     DEVICE,
     make_env,

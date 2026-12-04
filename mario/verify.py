@@ -10,7 +10,7 @@ import argparse
 
 import torch
 
-import agent
+from mario import agent
 from mario.mario_env import play_game, seed_everything
 
 
