@@ -315,3 +315,37 @@ python plot_moving_averages.py
 ```
 
 The plotting script requires the corresponding `scores.csv` files.
+
+# D. DCPG
+
+To train the original Delayed-Critic Policy Gradient (DCPG) algorithm, navigate to the `mario` directory and run:
+
+```bash
+PYTHONPATH=.. python algorithms/dcpg/dcpg.py train
+```
+
+The algorithm initializes from the pretrained DDQN checkpoint and saves its training checkpoints and evaluation results in its output directory.
+
+To evaluate a trained policy, use the corresponding evaluation command:
+
+```bash
+PYTHONPATH=.. python algorithms/dcpg/dcpg.py eval
+```
+
+## E. DCPG Forward-Inverse (DCPG+FI)
+
+To train DCPG with forward and inverse dynamics, navigate to the `mario` directory and run:
+
+```bash
+python "algorithms/ddcpg forward:inverse/dcpg_fi.py" --seed 1
+```
+
+This runs the default 5-million-step training configuration using the pretrained DDQN checkpoint.
+
+To run the self-test before training:
+
+```bash
+python "algorithms/ddcpg forward:inverse/dcpg_fi.py" --selftest
+```
+
+Training logs, evaluation results, auxiliary losses, checkpoints, and the final policy are saved in the configured output directory.
